@@ -1,0 +1,22 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base
+  title="页面未找到 (404) · 极客网络实验室"
+  description="抱歉，您访问的页面不存在或已迁移。请通过站内搜索、HTML 网站地图或核心专题入口继续浏览极客网络实验室。"
+  noindex={true}
+>
+  <section class="page-intro shell" style="text-align:center; padding-top:96px; padding-bottom:96px;">
+    <p class="eyebrow">ERROR 404 / NOT FOUND</p>
+    <h1>页面未找到</h1>
+    <p style="margin: 0 auto 30px;">您访问的链接可能已更改或不存在。您可以返回首页，或通过下方核心入口快速查找所需内容。</p>
+    <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:14px;">
+      <a class="button button-primary" href="/">返回首页</a>
+      <a class="button" style="border:1px solid var(--line);" href="/recommend/">机场推荐榜</a>
+      <a class="button" style="border:1px solid var(--line);" href="/wiki/">协议百科 Wiki</a>
+      <a class="button" style="border:1px solid var(--line);" href="/compare/">横向对比</a>
+      <a class="button" style="border:1px solid var(--line);" href="/search/">站内搜索</a>
+      <a class="button" style="border:1px solid var(--line);" href="/sitemap/">网站地图</a>
+    </div>
+  </section>
+</Base>

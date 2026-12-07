@@ -1,0 +1,108 @@
+---
+import Base from '../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+import { entryPath, cleanId, isSectionIndex } from '../lib/routes';
+import { airports } from '../data/airports';
+
+const blogEntries = (await getCollection('blog', ({ data }) => data.draft !== true))
+  .filter((e) => !e.data.sectionIndex && !isSectionIndex(e.id) && entryPath(e) !== 'coupons');
+const wikiEntries = (await getCollection('wiki', ({ data }) => data.draft !== true).catch(() => []))
+  .filter((e) => !e.data.sectionIndex && !isSectionIndex(e.id));
+const compareEntries = (await getCollection('compare', ({ data }) => data.draft !== true).catch(() => []))
+  .filter((e) => !e.data.sectionIndex && !isSectionIndex(e.id));
+
+const searchIndex = [
+  ...airports.map((a) => ({
+    title: `${a.name}详细测评（${a.price}）`,
+    desc: `${a.tagline} · ${a.route} · ${a.clients}`,
+    url: `/reviews/${a.slug}/`,
+    cat: '深度测评'
+  })),
+  ...wikiEntries.map((e) => ({
+    title: e.data.title ?? cleanId(e.id),
+    desc: e.data.description ?? '',
+    url: `/wiki/${e.data.slug ?? cleanId(e.id)}/`,
+    cat: '协议百科'
+  })),
+  ...compareEntries.map((e) => ({
+    title: e.data.title ?? cleanId(e.id),
+    desc: e.data.description ?? '',
+    url: `/compare/${e.data.slug ?? cleanId(e.id)}/`,
+    cat: '横向对比'
+  })),
+  ...blogEntries.map((e) => ({
+    title: e.data.title ?? cleanId(e.id),
+    desc: e.data.description ?? '',
+    url: `/${entryPath(e)}/`,
+    cat: cleanId(e.id).split('/')[0].toUpperCase()
+  }))
+];
+---
+<Base
+  title="站内搜索 · 检索机场测评、协议百科、客户端教程与排错指南 · 极客网络实验室"
+  description="极客网络实验室站内全文检索：快速查找快狸、极连云、可信云等机场测评、Clash Verge Rev 与 Sing-box 教程、VLESS Reality 协议百科及 ChatGPT 1020 排错方案。"
+>
+  <section class="page-intro shell">
+    <p class="eyebrow">SITE SEARCH / INSTANT INDEX</p>
+    <h1>站内搜索</h1>
+    <p>输入关键词实时检索全站 {searchIndex.length} 篇测评、百科、对比、教程与故障排查指南。</p>
+  </section>
+
+  <section class="section shell">
+    <div style="margin-bottom:28px;">
+      <label for="site-search-input" style="display:block; font-size:13px; font-weight:700; margin-bottom:8px; color:var(--deep);">搜索关键词（例如：快狸、极连云、IPLC、Clash、DNS 泄露、ChatGPT）</label>
+      <input
+        id="site-search-input"
+        type="search"
+        placeholder="输入关键词开始实时搜索..."
+        autocomplete="off"
+        style="width:100%; max-width:640px; padding:14px 16px; font-size:16px; border:1px solid var(--line); background:var(--white); border-radius:4px;"
+      />
+      <p id="search-count" style="font-size:13px; color:var(--muted); margin-top:10px;">共索引 {searchIndex.length} 条记录</p>
+    </div>
+
+    <div id="search-results" class="post-grid post-grid-wide"></div>
+  </section>
+
+  <script is:inline define:vars={{ searchIndex }}>
+    const input = document.getElementById('site-search-input');
+    const container = document.getElementById('search-results');
+    const countEl = document.getElementById('search-count');
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    function render(query) {
+      const q = (query || '').trim().toLowerCase();
+      const matched = q
+        ? searchIndex.filter((item) => (`${item.title} ${item.desc} ${item.cat}`).toLowerCase().includes(q))
+        : searchIndex.slice(0, 12);
+
+      countEl.textContent = q
+        ? `找到 ${matched.length} 条与“${query.trim()}”相关的结果`
+        : `共索引 ${searchIndex.length} 条记录，以下展示精选条目`;
+
+      if (matched.length === 0) {
+        container.innerHTML = '<article class="post-card"><h3>未找到匹配内容</h3><p>请尝试更简短的关键词，或访问 <a href="/sitemap/" style="text-decoration:underline;">HTML 网站地图</a> 浏览全站目录。</p></article>';
+        return;
+      }
+
+      container.innerHTML = matched.slice(0, 40).map((item) => `
+        <article class="post-card">
+          <div class="post-meta"><span>${escapeHtml(item.cat)}</span><span>INDEXED</span></div>
+          <h2><a href="${escapeHtml(item.url)}">${escapeHtml(item.title)}</a></h2>
+          <p>${escapeHtml(item.desc)}</p>
+          <a class="read-more" href="${escapeHtml(item.url)}">查看详情 ↗</a>
+        </article>
+      `).join('');
+    }
+
+    const params = new URLSearchParams(window.location.search);
+    const initialQ = params.get('q') || '';
+    if (initialQ && input) input.value = initialQ;
+    render(initialQ);
+
+    input?.addEventListener('input', (e) => render(e.target.value));
+  </script>
+</Base>

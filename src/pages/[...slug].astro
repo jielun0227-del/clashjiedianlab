@@ -32,8 +32,89 @@ export async function getStaticPaths() {
   return [...blogPaths, ...wikiPaths, ...comparePaths];
 }
 
-const { entry, sectionName = 'ARTICLE' } = Astro.props;
+const { entry, sectionName = 'articles' } = Astro.props;
 const { Content } = await render(entry);
 const eyebrow = sectionName.toUpperCase();
+
+const sectionLabels: Record<string, { name: string; url: string }> = {
+  articles: { name: '文章科普', url: '/articles/' },
+  docs: { name: '教程知识库', url: '/docs/' },
+  recommend: { name: '机场推荐榜', url: '/recommend/' },
+  faq: { name: '故障 FAQ', url: '/faq/' },
+  reviews: { name: '深度测评', url: '/reviews/' },
+  wiki: { name: '协议百科 Wiki', url: '/wiki/' },
+  compare: { name: '横向对比', url: '/compare/' }
+};
+
+const currentSection = sectionLabels[sectionName];
+const siteUrl = 'https://clashjiedianlab.com';
+const pageUrl = `${siteUrl}${Astro.url.pathname.endsWith('/') ? Astro.url.pathname : `${Astro.url.pathname}/`}`;
+const publishedDate = entry.data.date?.toISOString().slice(0, 10) ?? '2026-10-10';
+const modifiedDate = entry.data.lastmod?.toISOString().slice(0, 10) ?? publishedDate;
+
+const breadcrumbItems = [
+  { '@type': 'ListItem', position: 1, name: '首页', item: `${siteUrl}/` }
+];
+if (currentSection) {
+  breadcrumbItems.push({ '@type': 'ListItem', position: 2, name: currentSection.name, item: `${siteUrl}${currentSection.url}` });
+  breadcrumbItems.push({ '@type': 'ListItem', position: 3, name: entry.data.title ?? '文章', item: pageUrl });
+} else {
+  breadcrumbItems.push({ '@type': 'ListItem', position: 2, name: entry.data.title ?? '文章', item: pageUrl });
+}
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: breadcrumbItems
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: entry.data.title ?? '文章',
+    description: entry.data.description ?? '',
+    datePublished: publishedDate,
+    dateModified: modifiedDate,
+    author: { '@type': 'Organization', name: '极客网络实验室' },
+    publisher: { '@type': 'Organization', name: '极客网络实验室', logo: { '@type': 'ImageObject', url: `${siteUrl}/logo-mark.svg` } },
+    mainEntityOfPage: pageUrl
+  }
+];
 ---
-<Base title={`${entry.data.title ?? '文章'} · 极客网络实验室`} description={entry.data.description}><article class="article shell"><header class="article-header"><p class="eyebrow">{eyebrow} / FIELD NOTE</p><h1>{entry.data.title}</h1><div class="article-meta">更新于 {entry.data.lastmod?.toISOString().slice(0,10) ?? entry.data.date?.toISOString().slice(0,10)} · 作者：GeekLab</div>{entry.data.tested && <div class="tested-note"><strong>测试说明</strong><span>{entry.data.tested}</span></div>}</header><div class="article-layout"><aside class="toc"><span class="eyebrow">ON THIS PAGE</span><p>本文目录请结合正文阅读。</p></aside><div class="article-content"><Content /></div></div></article></Base>
+<Base title={`${entry.data.title ?? '文章'} · 极客网络实验室`} description={entry.data.description} ogType="article" jsonLd={jsonLd}>
+  <article class="article shell">
+    <nav aria-label="面包屑导航" style="font-size:13px; color:var(--muted); margin-bottom:18px;">
+      <a href="/">首页</a>
+      {currentSection && <> / <a href={currentSection.url}>{currentSection.name}</a></>}
+      {' / '}<span>{entry.data.title}</span>
+    </nav>
+    <header class="article-header">
+      <p class="eyebrow">{eyebrow} / FIELD NOTE</p>
+      <h1>{entry.data.title}</h1>
+      <div class="article-meta">发布于 {publishedDate} · 更新于 {modifiedDate} · 作者：GeekLab</div>
+      {entry.data.tested && <div class="tested-note"><strong>测试说明</strong><span>{entry.data.tested}</span></div>}
+    </header>
+    <div class="article-layout">
+      <aside class="toc">
+        <span class="eyebrow">ON THIS PAGE</span>
+        <p>本文目录请结合正文阅读。</p>
+        <p style="margin-top:16px;"><a href="/recommend/">→ 2026 机场推荐榜</a></p>
+        <p><a href="/wiki/">→ 协议百科 Wiki</a></p>
+        <p><a href="/compare/">→ 线路与客户端对比</a></p>
+        <p><a href="/coupons/">→ 最新机场优惠码</a></p>
+      </aside>
+      <div class="article-content">
+        <Content />
+        <div class="article-end" style="flex-wrap:wrap; gap:12px;">
+          <span>相关专题入口：</span>
+          <a href="/recommend/">机场推荐榜</a>
+          <a href="/reviews/">深度测评</a>
+          <a href="/wiki/">协议百科</a>
+          <a href="/compare/">横向对比</a>
+          <a href="/coupons/">优惠码</a>
+          <a href="/search/">站内搜索</a>
+        </div>
+      </div>
+    </div>
+  </article>
+</Base>

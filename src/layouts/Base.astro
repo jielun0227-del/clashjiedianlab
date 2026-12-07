@@ -1,11 +1,127 @@
 ---
 const {
-  title = '极客网络实验室 · 跨境网络工具与节点实测指南 | 2026最新专线测速与配置',
-  description = '极客网络实验室专注于跨境网络加速与机场节点深度测评，提供 Clash Verge Rev、Shadowrocket、Sing-box 客户端保姆级配置教程。基于真实环境连续监测 IPLC/IEPL 专线晚高峰延迟、丢包率、流媒体解锁及 AI 工具访问稳定性，为广大用户提供客观、中立、可复现的网络选型参考。'
+  title = '极客网络实验室 · 跨境网络工具与机场节点实测指南 | 2026最新专线测速与配置',
+  description = '极客网络实验室专注于跨境网络加速与机场节点深度测评，提供 Clash Verge Rev、Shadowrocket、Sing-box 客户端保姆级配置教程。基于真实环境连续监测 IPLC/IEPL 专线晚高峰延迟、丢包率、流媒体解锁及 AI 工具访问稳定性，为广大用户提供客观、中立、可复现的网络选型参考。',
+  ogType = 'website',
+  noindex = false,
+  jsonLd = []
 } = Astro.props;
-const nav = [['首页','/'],['文章科普','/articles/'],['教程知识库','/docs/'],['AI 指南','/ai-guide/'],['机场推荐榜','/recommend/'],['故障 FAQ','/faq/'],['深度测评','/reviews/'],['机场优惠码','/coupons/'],['友情链接','/links/'],['关于','/about/']];
+
+const siteUrl = 'https://clashjiedianlab.com';
+const rawPath = Astro.url.pathname || '/';
+const canonicalPath = rawPath === '/' ? '/' : (rawPath.endsWith('/') || rawPath.includes('.') ? rawPath : `${rawPath}/`);
+const canonicalUrl = `${siteUrl}${canonicalPath}`;
+
+const nav = [
+  ['首页', '/'],
+  ['机场推荐榜', '/recommend/'],
+  ['深度测评', '/reviews/'],
+  ['百科 Wiki', '/wiki/'],
+  ['横向对比', '/compare/'],
+  ['教程知识库', '/docs/'],
+  ['文章科普', '/articles/'],
+  ['AI 指南', '/ai-guide/'],
+  ['优惠码', '/coupons/'],
+  ['友链', '/links/']
+];
+
+const baseSchemas = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: '极客网络实验室',
+    alternateName: 'GeekLab',
+    url: `${siteUrl}/`,
+    logo: `${siteUrl}/logo-mark.svg`
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: '极客网络实验室',
+    url: `${siteUrl}/`,
+    inLanguage: 'zh-CN',
+    potentialAction: {
+      '@type': 'SearchAction',
+      target: `${siteUrl}/search/?q={search_term_string}`,
+      'query-input': 'required name=search_term_string'
+    }
+  }
+];
+
+const extraSchemas = Array.isArray(jsonLd) ? jsonLd : (jsonLd ? [jsonLd] : []);
+const allSchemas = [...baseSchemas, ...extraSchemas];
 ---
-<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width"><title>{title}</title><meta name="description" content={description}><link rel="canonical" href={Astro.url}><link rel="icon" type="image/svg+xml" href="/logo-mark.svg"><link rel="stylesheet" href="/site.css"><link rel="stylesheet" href="/airport.css"></head><body>
-<header class="site-header"><div class="shell nav-wrap"><a class="brand" href="/"><img class="brand-logo" src="/logo-mark.svg" alt="极客网络实验室"><span>极客网络实验室<small>NETWORK FIELD NOTES</small></span></a><nav class="main-nav">{nav.map(([name,url]) => <a href={url}>{name}</a>)}</nav></div></header>
-<main><slot /></main><footer class="site-footer"><div class="shell footer-columns"><div class="footer-col footer-col-brand"><strong>极客网络实验室</strong><p>跨境网络工具、客户端配置与线路实测。</p></div><div class="footer-col"><span class="footer-col-title">内容</span><a href="/articles/">文章科普</a><a href="/docs/">教程知识库</a><a href="/reviews/">深度测评</a></div><div class="footer-col"><span class="footer-col-title">资源</span><a href="/faq/">常见问题</a><a href="/links/">友情链接</a><a href="/index.xml">RSS</a></div></div><div class="shell footer-bottom-new">© {new Date().getFullYear()} GeekLab · 内容仅供技术研究与网络运维参考</div></footer>
-</body></html>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{title}</title>
+  <meta name="description" content={description}>
+  {noindex ? <meta name="robots" content="noindex, follow"> : <meta name="robots" content="index, follow, max-image-preview:large">}
+  <link rel="canonical" href={canonicalUrl}>
+  <meta property="og:type" content={ogType}>
+  <meta property="og:site_name" content="极客网络实验室">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content={title}>
+  <meta property="og:description" content={description}>
+  <meta property="og:url" content={canonicalUrl}>
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content={title}>
+  <meta name="twitter:description" content={description}>
+  <link rel="alternate" type="application/rss+xml" title="极客网络实验室 RSS" href="/index.xml">
+  <link rel="icon" type="image/svg+xml" href="/logo-mark.svg">
+  <link rel="stylesheet" href="/site.css">
+  <link rel="stylesheet" href="/airport.css">
+  {allSchemas.map((schema) => (
+    <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+  ))}
+</head>
+<body>
+  <header class="site-header">
+    <div class="shell nav-wrap">
+      <a class="brand" href="/">
+        <img class="brand-logo" src="/logo-mark.svg" alt="极客网络实验室 Logo" width="34" height="34">
+        <span>极客网络实验室<small>NETWORK FIELD NOTES</small></span>
+      </a>
+      <nav class="main-nav" aria-label="主导航">
+        {nav.map(([name, url]) => <a href={url}>{name}</a>)}
+      </nav>
+    </div>
+  </header>
+  <main><slot /></main>
+  <footer class="site-footer">
+    <div class="shell footer-columns">
+      <div class="footer-col footer-col-brand">
+        <strong>极客网络实验室</strong>
+        <p>专注跨境网络工具、客户端配置、协议百科与机场线路实测，记录可复现、可核验的网络解决方案。</p>
+      </div>
+      <div class="footer-col">
+        <span class="footer-col-title">核心专题</span>
+        <a href="/recommend/">机场推荐榜</a>
+        <a href="/reviews/">深度测评</a>
+        <a href="/wiki/">协议百科 Wiki</a>
+        <a href="/compare/">横向对比</a>
+        <a href="/docs/">教程知识库</a>
+      </div>
+      <div class="footer-col">
+        <span class="footer-col-title">实用工具</span>
+        <a href="/articles/">文章科普</a>
+        <a href="/ai-guide/">AI 工具指南</a>
+        <a href="/coupons/">机场优惠码</a>
+        <a href="/faq/">故障 FAQ</a>
+        <a href="/search/">站内搜索</a>
+      </div>
+      <div class="footer-col">
+        <span class="footer-col-title">站点资源</span>
+        <a href="/about/">关于我们</a>
+        <a href="/links/">友情链接</a>
+        <a href="/sitemap/">HTML 网站地图</a>
+        <a href="/sitemap.xml">XML Sitemap</a>
+        <a href="/index.xml">RSS 订阅</a>
+      </div>
+    </div>
+    <div class="shell footer-bottom-new">© {new Date().getFullYear()} GeekLab · 极客网络实验室 · 内容仅供技术研究与网络运维参考</div>
+  </footer>
+</body>
+</html>

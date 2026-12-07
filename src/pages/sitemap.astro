@@ -1,0 +1,110 @@
+---
+import Base from '../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+import { entryPath, cleanId, isSectionIndex } from '../lib/routes';
+import { airports } from '../data/airports';
+
+const blogEntries = (await getCollection('blog', ({ data }) => data.draft !== true))
+  .filter((e) => !e.data.sectionIndex && !isSectionIndex(e.id) && entryPath(e) !== 'coupons');
+const wikiEntries = (await getCollection('wiki', ({ data }) => data.draft !== true).catch(() => []))
+  .filter((e) => !e.data.sectionIndex && !isSectionIndex(e.id));
+const compareEntries = (await getCollection('compare', ({ data }) => data.draft !== true).catch(() => []))
+  .filter((e) => !e.data.sectionIndex && !isSectionIndex(e.id));
+
+const bySection = (sec: string) => blogEntries.filter((e) => cleanId(e.id).startsWith(`${sec}/`));
+const articles = bySection('articles');
+const docs = bySection('docs');
+const faq = bySection('faq');
+const recommend = bySection('recommend');
+---
+<Base
+  title="HTML 网站地图 · 全站专题、评测与知识库索引 · 极客网络实验室"
+  description="极客网络实验室 HTML 网站地图：集中展示全站核心专题、16 家主流机场独立深度测评、协议百科 Wiki、架构与客户端对比、客户端教程、AI 工具指南与故障排查 FAQ 索引。"
+>
+  <section class="page-intro shell">
+    <p class="eyebrow">HTML SITEMAP / DIRECTORY</p>
+    <h1>全站 HTML 网站地图</h1>
+    <p>按专题与内容层级汇总本站全部可索引页面，方便访客与搜索引擎快速直达每一篇测评、教程与百科条目。</p>
+  </section>
+
+  <section class="section shell">
+    <div class="post-grid post-grid-wide">
+      <article class="post-card">
+        <div class="post-meta"><span>01 / CORE HUBS</span><span>一级入口</span></div>
+        <h2>核心大词专题与工具</h2>
+        <ul style="padding-left:18px; line-height:2;">
+          <li><a href="/">首页 · 极客网络实验室</a></li>
+          <li><a href="/recommend/">2026 稳定机场推荐榜</a></li>
+          <li><a href="/reviews/">机场深度测评专栏</a></li>
+          <li><a href="/wiki/">协议与技术百科 Wiki</a></li>
+          <li><a href="/compare/">线路与客户端横向对比</a></li>
+          <li><a href="/docs/">客户端教程知识库</a></li>
+          <li><a href="/articles/">文章科普与深度指南</a></li>
+          <li><a href="/faq/">常见故障排查 FAQ</a></li>
+          <li><a href="/ai-guide/">2026 AI 工具官网指南（79 款）</a></li>
+          <li><a href="/coupons/">机场优惠码与折扣券汇总</a></li>
+          <li><a href="/airports/">机场独立板块索引</a></li>
+          <li><a href="/links/">友情链接与合作站点</a></li>
+          <li><a href="/search/">全站站内搜索</a></li>
+          <li><a href="/about/">关于极客网络实验室</a></li>
+        </ul>
+      </article>
+
+      <article class="post-card">
+        <div class="post-meta"><span>02 / BRAND REVIEWS</span><span>{airports.length} 家品牌</span></div>
+        <h2>机场独立深度测评</h2>
+        <ul style="padding-left:18px; line-height:2; columns:2;">
+          {airports.map((a) => (
+            <li><a href={`/reviews/${a.slug}/`}>{a.name}详细测评（{a.price}）</a></li>
+          ))}
+        </ul>
+      </article>
+
+      <article class="post-card">
+        <div class="post-meta"><span>03 / WIKI & COMPARE</span><span>{wikiEntries.length + compareEntries.length} 篇</span></div>
+        <h2>协议百科 Wiki 与横向对比</h2>
+        <ul style="padding-left:18px; line-height:2;">
+          {wikiEntries.map((e) => (
+            <li><a href={`/wiki/${e.data.slug ?? cleanId(e.id)}/`}>[百科] {e.data.title}</a></li>
+          ))}
+          {compareEntries.map((e) => (
+            <li><a href={`/compare/${e.data.slug ?? cleanId(e.id)}/`}>[对比] {e.data.title}</a></li>
+          ))}
+          {recommend.map((e) => (
+            <li><a href={`/${entryPath(e)}/`}>[推荐] {e.data.title}</a></li>
+          ))}
+        </ul>
+      </article>
+
+      <article class="post-card">
+        <div class="post-meta"><span>04 / ARTICLES</span><span>{articles.length} 篇</span></div>
+        <h2>文章科普与场景指南</h2>
+        <ul style="padding-left:18px; line-height:1.9;">
+          {articles.map((e) => (
+            <li><a href={`/${entryPath(e)}/`}>{e.data.title}</a></li>
+          ))}
+        </ul>
+      </article>
+
+      <article class="post-card">
+        <div class="post-meta"><span>05 / DOCS</span><span>{docs.length} 篇</span></div>
+        <h2>客户端教程知识库</h2>
+        <ul style="padding-left:18px; line-height:1.9;">
+          {docs.map((e) => (
+            <li><a href={`/${entryPath(e)}/`}>{e.data.title}</a></li>
+          ))}
+        </ul>
+      </article>
+
+      <article class="post-card">
+        <div class="post-meta"><span>06 / FAQ</span><span>{faq.length} 篇</span></div>
+        <h2>故障排查与常见问题</h2>
+        <ul style="padding-left:18px; line-height:1.9;">
+          {faq.map((e) => (
+            <li><a href={`/${entryPath(e)}/`}>{e.data.title}</a></li>
+          ))}
+        </ul>
+      </article>
+    </div>
+  </section>
+</Base>
